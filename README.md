@@ -10,4 +10,4 @@ I’m an AI engineer. I design and build AI systems end to end, from LLM workflo
 
 I also work on how software gets built with AI: coding agents that write, review, and test code, with harnesses that help them learn from their mistakes and improve over time.
 
-My master’s research was on generative adversarial networks for image synthesis, and I’ve published and taught on the subject.
+My master’s research was in generative AI: I used generative adversarial networks (GANs) to create images, and I’ve published and taught on the subject.

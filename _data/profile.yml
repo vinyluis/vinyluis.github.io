@@ -6,7 +6,7 @@ topics:
   - title: Building software with AI
     text: "I also work on how software gets built with AI: coding agents that write, review, and test code, with harnesses that help them learn from their mistakes and improve over time."
   - title: Research and teaching
-    text: My master’s research was on generative adversarial networks for image synthesis, and I’ve published and taught on the subject.
+    text: "My master’s research was in generative AI: I used generative adversarial networks (GANs) to create images, and I’ve published and taught on the subject."
 
 services:
   - title: LLM workflows and agents
@@ -17,11 +17,17 @@ services:
     text: Machine learning and computer vision models, building on my research in image synthesis.
 
 experience:
-  - title: AI Engineer, Enertiv
+  - title: Lead AI Engineer / Data Scientist, Enertiv
     text: I work on AI and data features in software for running commercial buildings.
+  - title: AI, Machine Learning and Data Consultant
+    text: I help companies plan and build AI, machine learning and data projects.
+  - title: Senior Data Scientist, Santander Brasil
+    text: I built machine learning models for credit cards and customer acquisition, mentored junior data scientists and taught technical workshops.
+  - title: Engineer, Atlas Schindler
+    text: I started as an intern and became an engineer. I led technical development for connected elevators in Brazil, from electronics and IoT to machine learning for predictive maintenance.
 
 education:
-  - title: Master’s degree
+  - title: Master’s degree, Generative AI research
     school: Universidade Federal do ABC
     link: Read about my dissertation
     url: /content/portfolio/assets/masters-dissertation.html

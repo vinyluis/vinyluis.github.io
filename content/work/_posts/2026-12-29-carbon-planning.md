@@ -25,6 +25,6 @@ An LLM can easily write a decarbonization plan that sounds convincing. The hard 
 
 ## What I built
 
-I built this one from scratch: a LangGraph workflow that brings the building’s data together and drafts a plan: which projects to do, when to do them, and what each one could cost and save.
+I built this one from scratch. It’s a LangGraph workflow that brings the building’s data together and drafts a plan: which projects to do, when to do them, and what each one could cost and save.
 
 The LLM weighs the options and explains its choices, while payback is calculated in ordinary code. The plan is also checked for conflicts and unrealistic results, so people start from a solid draft instead of a blank page.

@@ -29,4 +29,4 @@ This is known as fault detection and diagnostics (FDD). The system keeps checkin
 
 I maintain and improve these alerts. Much of that work is statistical: separating a real problem from normal variation.
 
-While insights look for savings over the long term, alerts are about what needs attention now.
+Alerts are about what needs attention now. For long-term savings, see [Finding savings in building data](/work/building-insights/).
