@@ -8,9 +8,20 @@ services:
   - title: LLM workflows and agents
     text: AI systems built end to end with tools like LangGraph.
   - title: Building software with AI
-    text: Coding agents that write, review, and test code, with harnesses that help them learn from their mistakes.
+    text: "I build software factories: coding agents that write, review, and test code, with harnesses that help them learn from their mistakes."
   - title: Machine learning and vision
     text: Machine learning and computer vision models, building on my research in image synthesis.
+
+experience:
+  - title: AI Engineer, Enertiv (through 99x)
+    text: "Enertiv makes software for running commercial buildings. I work on AI and data features, including:"
+    projects:
+      - title: Carbon planning
+        text: helps building owners plan projects that cut emissions, with their costs and payback.
+      - title: Insights
+        text: finds ways to save energy and money in building data.
+      - title: Nameplate reading
+        text: turns photos of equipment labels into structured data.
 
 education:
   - title: Master’s degree, Universidade Federal do ABC

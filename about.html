@@ -10,6 +10,16 @@ permalink: /about/
       {%- for paragraph in site.data.profile.about %}
       <p>{{ paragraph }}</p>
       {%- endfor %}
+      <h2>Experience</h2>
+      {%- for job in site.data.profile.experience %}
+      <h3>{{ job.title }}</h3>
+      <p>{{ job.text }}</p>
+      <ul>
+        {%- for project in job.projects %}
+        <li><strong>{{ project.title }}:</strong> {{ project.text }}</li>
+        {%- endfor %}
+      </ul>
+      {%- endfor %}
       <h2>Education</h2>
       {%- for item in site.data.profile.education %}
       <p>{{ item.title }}. <a href="{{ item.url | relative_url }}">{{ item.link }}</a>.</p>
