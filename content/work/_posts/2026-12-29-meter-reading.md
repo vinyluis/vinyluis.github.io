@@ -29,6 +29,6 @@ I built an automated meter reader that takes the number straight from a photo, c
 
 ## Using the trend
 
-A meter only counts up, so its past readings show the range where the next one should fall. When a digit is hard to read, that range helps choose between the options.
+A meter normally only counts up, so its past readings show the range where the next one should fall. When a digit is hard to read, that range helps choose between the options.
 
 Say the last reading was 48,210 and the meter usually adds about 300 a month. If the first digit could be a 4 or a 9, it’s almost certainly a 4. This matters most for the first digits, where a single mistake would throw off the whole reading.
