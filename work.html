@@ -9,10 +9,10 @@ description: Projects, research and teaching by Vinícius Trevisan on generative
     <h1>Work</h1>
     <p>Projects, research and teaching. Any papers that came out of them are also on the <a href="{{ '/articles/#papers' | relative_url }}">Articles page</a>.</p>
   </header>
-  <div class="rows">
+  <div class="pairs">
     {%- for post in site.posts %}
     {%- if post.work_title %}
-    {% include work-card.html work=post class="lead" heading="h2" %}
+    {% include work-card.html work=post heading="h2" %}
     {%- endif %}
     {%- endfor %}
   </div>
