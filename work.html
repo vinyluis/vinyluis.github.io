@@ -12,7 +12,7 @@ description: Projects, research and teaching by Vinícius Trevisan on generative
   <div class="rows">
     {%- for post in site.posts %}
     {%- if post.work_title %}
-    {% include work-card.html work=post class="lead" %}
+    {% include work-card.html work=post class="lead" heading="h2" %}
     {%- endif %}
     {%- endfor %}
   </div>

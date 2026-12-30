@@ -41,7 +41,8 @@ Pages are `index.html`, `work.html`, `articles.html`, `talks.html`, `about.html`
   education** (`_data/profile.yml`). The first About paragraph also opens the homepage.
 - Social links are in `_config.yml`.
 
-Don't use `image` as a post field: `jekyll-feed` expects a path there and the build fails. Posts use `figure`.
+Don't use `image` as a post field: `jekyll-feed`, which local builds load from the Gemfile, expects a path there and the
+build fails. Posts use `figure`.
 
 ### Google Scholar
 

@@ -27,7 +27,6 @@ social:
 markdown: kramdown
 permalink: pretty
 plugins:
-  - jekyll-feed
   - jekyll-redirect-from
 
 # Setting this replaces Jekyll 3's default excludes, so they are repeated here
