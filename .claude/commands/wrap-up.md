@@ -84,5 +84,6 @@ your view of the change. It reports; it does not edit or merge.
   `--match-head-commit` with the reviewed commit so nothing unreviewed gets in.
 - **You and the reviewer still disagree on a blocking finding**: ask the user.
 
-A PR into `main` publishes the live site. Review it the same way, then ask the user before
-merging. Afterwards, tell the user what changed on the site, since that is what they review.
+A PR from `develop` into `main` publishes the live site. Review and merge it the same way,
+then check that the live pages load. Afterwards, tell the user what changed on the site,
+since that is what they review.
