@@ -37,8 +37,10 @@ Pages are `index.html`, `work.html`, `articles.html`, `talks.html`, `about.html`
 - **Papers and the work behind them** (`content/publications/_posts/`, layout `paper`): each post is one page that
   serves both lists. Articles shows it as a paper (`title`, `document_type`, `venue`, `publication_date`). Work shows
   it as a project (`work_title`, `work_type`, `summary`), and only if `work_title` is set. `featured: true` puts it on the homepage.
-- **Medium articles** (`_data/articles.yml`), **podcasts** (`_data/podcasts.yml`), **About text, services and
-  education** (`_data/profile.yml`). The first About paragraph also opens the homepage.
+- **Work without a paper** (`content/work/_posts/`, layout `project`): `work_title`, `work_type`, `summary`, `drawing` (a file
+  in `_includes/art/`) and `facts`, with the text in the body. Dates only set the order and are never shown.
+- **Medium articles** (`_data/articles.yml`), **podcasts** (`_data/podcasts.yml`), **About text, services,
+  experience and education** (`_data/profile.yml`). `intro` opens both the homepage and the About page.
 - Social links are in `_config.yml`.
 
 Don't use `image` as a post field: `jekyll-feed`, which local builds load from the Gemfile, expects a path there and the
