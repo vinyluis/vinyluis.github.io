@@ -3,28 +3,48 @@ layout: default
 title: About
 permalink: /about/
 ---
-<div class="wrap">
-  <header class="page-head"><h1>About me</h1></header>
-  <div class="detail">
-    <div class="prose">
-      {%- for paragraph in site.data.profile.about %}
-      <p>{{ paragraph }}</p>
+{%- assign profile = site.data.profile -%}
+<div class="wrap intro">
+  <img src="{{ '/assets/img/portrait.webp' | relative_url }}" width="720" height="720" alt="Portrait of Vinícius Trevisan">
+  <div>
+    <h1>About me</h1>
+    <p>{{ profile.intro }}</p>
+    <ul class="actions">
+      {%- for network in site.social %}
+      <li><a class="button" href="{{ network.url }}">{{ network.title }}</a></li>
       {%- endfor %}
-      <h2>Education</h2>
-      {%- for item in site.data.profile.education %}
-      <p>{{ item.title }}. <a href="{{ item.url | relative_url }}">{{ item.link }}</a>.</p>
-      {%- endfor %}
-    </div>
-    <aside>
-      <img class="portrait" src="{{ '/assets/img/portrait.webp' | relative_url }}" width="720" height="720" alt="Portrait of Vinícius Trevisan">
-      <div class="facts">
-        <h2>Find me on</h2>
-        <ul>
-          {%- for network in site.social %}
-          <li><a href="{{ network.url }}">{{ network.title }}</a></li>
-          {%- endfor %}
-        </ul>
-      </div>
-    </aside>
+    </ul>
   </div>
+</div>
+
+<section class="band articles">
+  <div class="wrap block topics">
+    {%- for topic in profile.topics %}
+    <div>
+      <h2>{{ topic.title }}</h2>
+      <p>{{ topic.text }}</p>
+    </div>
+    {%- endfor %}
+  </div>
+</section>
+
+<div class="wrap block background">
+  <h2>Experience</h2>
+  <div>
+    {%- for job in profile.experience %}
+    <h3>{{ job.title }}</h3>
+    <p>{{ job.text }}</p>
+    {%- endfor %}
+  </div>
+  <h2>Education</h2>
+  <ul class="schools">
+    {%- for item in profile.education %}
+    <li class="cover">
+      <div class="shot{% if item.diagram %} fit{% endif %}"><img src="{{ item.image | prepend: '/assets/img/' | relative_url }}" alt="" loading="lazy"></div>
+      <h3>{{ item.title }}</h3>
+      <p>{{ item.school }}</p>
+      <p><a href="{{ item.url | relative_url }}">{{ item.link }}</a></p>
+    </li>
+    {%- endfor %}
+  </ul>
 </div>

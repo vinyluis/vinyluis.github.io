@@ -1,14 +1,19 @@
 {%- comment -%}
   Parameters: work, class (optional), heading (optional, h3 by default).
   Describes the project, not its paper: work may have no paper. Papers are listed on the Articles page.
+  The picture is `figure`, or `drawing`, a file in _includes/art. The year only shows for papers.
 {%- endcomment -%}
 {%- assign heading = include.heading | default: "h3" -%}
 {%- assign figure = include.work.card_figure | default: include.work.figure -%}
 <article class="project{% if include.class %} {{ include.class }}{% endif %}">
+  {%- if include.work.drawing %}
+  <div class="shot drawing">{% include art/{{ include.work.drawing }} %}</div>
+  {%- else %}
   <div class="shot{% if figure.diagram %} fit{% endif %}"><img src="{{ figure.file | prepend: '/assets/img/' | relative_url }}" width="{{ figure.width }}" height="{{ figure.height }}" alt="{{ include.work.figure.alt | escape }}" loading="lazy"></div>
+  {%- endif %}
   <div>
     <{{ heading }} class="title"><a href="{{ include.work.url | relative_url }}">{{ include.work.work_title | escape }}</a></{{ heading }}>
-    <p class="muted">{{ include.work.work_type }}, {{ include.work.date | date: "%Y" }}</p>
+    <p class="muted">{{ include.work.work_type }}{% if include.work.publication_date %}, {{ include.work.publication_date }}{% endif %}</p>
     <p>{{ include.work.summary }}</p>
   </div>
 </article>

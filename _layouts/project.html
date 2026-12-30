@@ -1,0 +1,26 @@
+---
+layout: default
+---
+{%- comment -%} Work without a paper, in the same format as the paper pages. {%- endcomment -%}
+<article class="wrap">
+  <header class="page-head">
+    <p class="crumbs"><a href="{{ '/work/' | relative_url }}">Work</a></p>
+    <h1>{{ page.title | escape }}</h1>
+    <p>{{ page.summary }}</p>
+  </header>
+  <div class="shot drawing">{% include art/{{ page.drawing }} %}</div>
+  <div class="detail project-detail">
+    <div class="prose">
+      {{ content }}
+    </div>
+    <aside class="facts">
+      <dl>
+        <dt>Type</dt><dd>{{ page.work_type }}</dd>
+        {%- for fact in page.facts %}
+        <dt>{{ fact.name }}</dt><dd>{{ fact.value }}</dd>
+        {%- endfor %}
+      </dl>
+    </aside>
+  </div>
+  <p class="next"><a href="{{ '/work/' | relative_url }}">All work</a></p>
+</article>
