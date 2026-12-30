@@ -43,7 +43,9 @@
         <p>{{ page.document_type }}, {{ page.institution }}, {{ page.publication_date }}</p>
         <h2>Abstract</h2>
         <p>{{ page.abstract }}</p>
+        {%- if page.language == "pt-BR" %}
         <p>The full text is available in Portuguese only.</p>
+        {%- endif %}
         <p>
           <a href="{{ pdf_url }}">Read the paper (PDF)</a>
           {%- if page.pdf_full %}
