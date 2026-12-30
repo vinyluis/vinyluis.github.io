@@ -184,7 +184,8 @@ covers task branches into `develop` and `develop` into `main`. Other shared stat
 approval every time: deletions and anything else outward-facing.
 
 Personal or career content is the exception: the user approves the wording before it is
-merged into `develop`, because anything there can go live without another check.
+pushed, because this repository is public and anything in `develop` can go live without
+another check.
 
 ## Subagent Review Replaces Human Code Review
 
