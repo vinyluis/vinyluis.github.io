@@ -90,10 +90,10 @@ but never with `--delete-branch`, which would delete `develop`.
 
 `main` is locked on GitHub so that only the owner can merge into it, and `gh` runs as the
 owner. Add `--admin` to `gh pr merge` for this PR once its review has passed; the owner
-approved that. Use it only for the lock: if a check fails or anything else blocks the
-merge, `--admin` would skip that too, so stop and fix it. Leave the lock on.
+approved that. The override skips every requirement, not only the lock, so first confirm
+that nothing else is blocking: `gh pr checks` shows no failing or pending check, and
+`gh pr view --json mergeable` says `MERGEABLE`. Otherwise stop and fix it. Leave the lock on.
 
-Wait until the GitHub Pages
-build for the merge commit is `built` (until then the old site keeps loading), then check
-that the changed pages show the new content. Afterwards, tell the user what changed on the site,
-since that is what they review.
+Wait until the GitHub Pages build for the merge commit is `built` (until then the old site
+keeps loading), then check that the changed pages show the new content. If the build fails,
+report it. Afterwards, tell the user what changed on the site, since that is what they review.
