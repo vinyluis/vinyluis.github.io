@@ -9,42 +9,42 @@
 /* Theme. A small script in head.html sets data-theme from the saved choice or the system setting. */
 :root {
   --page: #ffffff;
-  --surface: #edf0f7;
-  --line: #cdd4e4;
-  --ink: #121a33;
-  --muted: #505a75;
-  --accent: #1d43c6;
+  --surface: #f1f1f4;
+  --line: #d3d3da;
+  --ink: #1c1c22;
+  --muted: #5a5a66;
+  --accent: #b01c30;
   --on-accent: #ffffff;
-  --band-work: #edf0f7;
-  --band-articles: #d6e2ff;
-  --band-talks: #ffe08a;
-  --opening: #121a33;
+  --band-work: #f1f1f4;
+  --band-articles: #fadadd;
+  --band-talks: #cbe4f5;
+  --opening: #a31a2c;
   --opening-ink: #ffffff;
-  --highlight: #ffe08a;
-  --on-highlight: #121a33;
+  --highlight: #ffe0e2;
+  --on-highlight: #1c1c22;
   --art-soft: #ffffff;
-  --art-main: #1d43c6;
-  --art-pop: #ffc933;
-  --art-line: #121a33;
+  --art-main: #c02238;
+  --art-pop: #74bde8;
+  --art-line: #1c1c22;
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
   --block: clamp(3.5rem, 7vw, 5.5rem);
   color-scheme: light;
 }
 :root[data-theme='dark'] {
-  --page: #10162a;
-  --surface: #1c2440;
-  --line: #3a4565;
-  --ink: #eff2fa;
-  --muted: #b5bed6;
-  --accent: #a6baff;
-  --on-accent: #10162a;
-  --band-work: #1c2440;
-  --band-articles: #1f3170;
-  --band-talks: #5c2750;
-  --opening: #0a0f20;
-  --art-soft: #10162a;
-  --art-main: #8fa8ff;
-  --art-line: #eff2fa;
+  --page: #15151a;
+  --surface: #24242c;
+  --line: #484854;
+  --ink: #f3f3f6;
+  --muted: #bdbdc8;
+  --accent: #ff9ba6;
+  --on-accent: #15151a;
+  --band-work: #24242c;
+  --band-articles: #651a27;
+  --band-talks: #1d4560;
+  --opening: #5f101c;
+  --art-soft: #15151a;
+  --art-main: #f27886;
+  --art-line: #f3f3f6;
   color-scheme: dark;
 }
 
