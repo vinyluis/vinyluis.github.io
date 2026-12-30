@@ -12,12 +12,15 @@
             {% if publi.type == "publication" %}
             <div class="row">
                 <div class="col-lg-12 text-justify">
-                    <h3>{{ publi.title }}</h3>
+                    <h3>{% if publi.layout == "paper" %}<a href="{{ publi.url }}" style="color: inherit; text-decoration: underline;">{{ publi.title }}</a>{% else %}{{ publi.title }}{% endif %}</h3>
                     <p>{{ publi.journal }}</p>
-                    <p class="text-justify">Abstract: <i>{{ publi.abstract }}</i></p>
+                    <p class="text-justify">Abstract: {% if publi.language == "pt-BR" %}[Paper in PT-BR only] {% endif %}<i>{{ publi.abstract }}</i></p>
                     <p>
                         <i class="fa fa-file"></i>&nbsp;&nbsp;<a href="{{ publi.paper_url }}", target="_blank">Read the paper</a>
                         &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                        {% if publi.pdf_full %}
+                        <i class="fa fa-file"></i>&nbsp;&nbsp;<a href="{{ publi.pdf_full }}" target="_blank">Full-quality PDF ({{ publi.pdf_full_size }})</a>
+                        {% endif %}
                         {% if publi.github_url != nil %}
                         <i class="fa fa-github"></i>&nbsp;&nbsp;<a href="{{ publi.github_url }}", target="_blank">Github repository</a>
                         {% endif %}

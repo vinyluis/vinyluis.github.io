@@ -10,14 +10,26 @@
    </url>
 
    <url>
-      <loc>https://viniciustrevisan.com/content/portfolio/assets/masters-dissertation.pdf</loc>
-      <lastmod>2024-06-29</lastmod>
+      <loc>https://viniciustrevisan.com/content/portfolio/assets/masters-dissertation-web.pdf</loc>
+      <lastmod>2026-12-30</lastmod>
       <priority>1.00</priority>
    </url>
 
    <url>
       <loc>https://viniciustrevisan.com/content/portfolio/assets/3d60.pdf</loc>
-      <lastmod>2023-09-20</lastmod>
+      <lastmod>2026-12-30</lastmod>
+      <priority>0.70</priority>
+   </url>
+
+   <url>
+      <loc>https://viniciustrevisan.com/content/portfolio/assets/masters-dissertation.html</loc>
+      <lastmod>2026-12-30</lastmod>
+      <priority>1.00</priority>
+   </url>
+
+   <url>
+      <loc>https://viniciustrevisan.com/content/portfolio/assets/3d60.html</loc>
+      <lastmod>2026-12-30</lastmod>
       <priority>0.70</priority>
    </url>
 
