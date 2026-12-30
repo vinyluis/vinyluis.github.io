@@ -63,7 +63,8 @@ Pushing directly to `develop` or `main`, and force-pushing, still need explicit 
 
 ## 6. Push and open the PR
 
-Push the branch and open the PR into `develop`. In the PR description include:
+If the change contains personal or career wording, get the user's approval of it before
+pushing. Then push the branch and open the PR into `develop`. In the PR description include:
 
 - **Summary** — what changed, in one paragraph
 - **Testing** — what you actually ran, and what remains unvalidated
@@ -84,5 +85,8 @@ your view of the change. It reports; it does not edit or merge.
   `--match-head-commit` with the reviewed commit so nothing unreviewed gets in.
 - **You and the reviewer still disagree on a blocking finding**: ask the user.
 
-A PR into `main` publishes the live site. Review it the same way, then ask the user before
-merging. Afterwards, tell the user what changed on the site, since that is what they review.
+A PR from `develop` into `main` publishes the live site. Review and merge it the same way,
+but never with `--delete-branch`, which would delete `develop`. Wait until the GitHub Pages
+build for the merge commit is `built` (until then the old site keeps loading), then check
+that the changed pages show the new content. Afterwards, tell the user what changed on the site,
+since that is what they review.

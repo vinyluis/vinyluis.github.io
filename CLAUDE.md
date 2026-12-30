@@ -178,10 +178,14 @@ Make routine judgment calls yourself. Ask when two readings of the request lead 
 materially different work, or when proceeding under either assumption would be unsafe.
 When you do ask, do everything that doesn't depend on the answer first.
 
-You have autonomy on local, reversible edits, and on taking a task branch all the way into
-`develop`: commit, push, open the PR, and merge it once the review below passes. Other
-shared state needs approval every time: merging into `main` (it publishes the live site),
-deletions, and anything else outward-facing.
+You have autonomy on local, reversible edits, and on taking a change all the way to the
+live site: commit, push, open the PR, and merge it once the review below passes. This
+covers task branches into `develop` and `develop` into `main`. Other shared state needs
+approval every time: deletions and anything else outward-facing.
+
+Personal or career content is the exception: the user approves the wording before it is
+pushed, because this repository is public and anything in `develop` can go live without
+another check.
 
 ## Subagent Review Replaces Human Code Review
 
