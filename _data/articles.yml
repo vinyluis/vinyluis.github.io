@@ -1,0 +1,56 @@
+# Articles by topic. The ones with `featured` appear on the homepage, in that order; 1 is the large one.
+# `credit` is the photographer whose Unsplash photo the cover is based on.
+- topic: Explaining models
+  articles:
+    - title: Using SHAP Values to Explain How Your Machine Learning Model Works
+      url: https://medium.com/data-science/using-shap-values-to-explain-how-your-machine-learning-model-works-732b3f40e137
+      image: article-shap.webp
+      credit: Chad Kirchoff
+      featured: 1
+- topic: Preparing features
+  articles:
+    - title: "Boruta SHAP: an amazing tool for feature selection every data scientist should know"
+      url: https://medium.com/data-science/boruta-shap-an-amazing-tool-for-feature-selection-every-data-scientist-should-know-33a5f01285c0
+      image: article-boruta.webp
+      credit: Noah Näf
+      featured: 2
+    - title: Target-encoding Categorical Variables
+      url: https://medium.com/data-science/dealing-with-categorical-variables-by-using-target-encoder-a0f1733a4c69
+      image: article-target-encoding.webp
+      credit: Tengyart
+- topic: Evaluating classifiers
+  articles:
+    - title: Interpreting ROC Curve and ROC AUC for Classification Evaluation
+      url: https://medium.com/data-science/interpreting-roc-curve-and-roc-auc-for-classification-evaluation-28ec3983f077
+      image: article-roc.webp
+      credit: Will Francis
+    - title: Multiclass classification evaluation with ROC Curves and ROC AUC
+      url: https://medium.com/data-science/multiclass-classification-evaluation-with-roc-curves-and-roc-auc-294fd4617e3a
+      image: article-multiclass.webp
+      featured: 3
+    - title: Evaluating classification models with Kolmogorov-Smirnov (KS) test
+      url: https://medium.com/data-science/evaluating-classification-models-with-kolmogorov-smirnov-ks-test-e211025f5573
+      image: article-ks-classifiers.webp
+      credit: Possessed Photography
+      featured: 5
+    - title: Evaluating the potential return of a model with Lift, Gain, and Decile Analysis
+      url: https://medium.com/data-science/evaluating-the-potential-return-of-a-model-with-lift-gain-and-decile-analysis-319f00fde5b6
+      image: article-lift-gain.webp
+      credit: Sung Jin Cho
+- topic: Distributions and drift
+  articles:
+    - title: Is your ML model stable? Checking model stability and population drift with PSI and CSI
+      url: https://medium.com/data-science/checking-model-stability-and-population-shift-with-psi-and-csi-6d12af008783
+      image: article-psi-csi.webp
+      credit: Aziz Acharki
+      featured: 4
+    - title: Comparing sample distributions with the Kolmogorov-Smirnov (KS) test
+      url: https://medium.com/data-science/comparing-sample-distributions-with-the-kolmogorov-smirnov-ks-test-a2292ad6fee5
+      image: article-ks-samples.webp
+      credit: Chris Yang
+- topic: Working in data
+  articles:
+    - title: 5 tips to start a career in data
+      url: https://medium.com/data-science/5-tips-to-start-a-career-in-data-211ad15a7ca8
+      image: article-career.webp
+      credit: SpaceX

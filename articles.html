@@ -1,0 +1,54 @@
+---
+layout: default
+title: Articles
+permalink: /articles/
+description: Scientific papers on GANs and practical guides to data science and machine learning by Vinícius Trevisan.
+redirect_from:
+  - /content/portfolio/data science/2023/02/01/medium-writer/
+---
+<div class="wrap">
+  <header class="page-head">
+    <h1>Articles</h1>
+    <p>My scientific papers, and practical guides to data science and machine learning published on <a href="https://medium.com/@vinicius_trevisan">Medium</a>. The code for the guides is on <a href="https://github.com/vinyluis/Articles">GitHub</a>.</p>
+  </header>
+  <div class="with-side">
+    <nav class="side" aria-label="Topics">
+      <ul>
+        <li><a href="#papers">Papers and theses</a></li>
+        {%- for group in site.data.articles %}
+        <li><a href="#{{ group.topic | slugify }}">{{ group.topic }}</a></li>
+        {%- endfor %}
+      </ul>
+    </nav>
+    <div>
+      <section class="topic" id="papers">
+        <h2>Papers and theses</h2>
+        <ul class="covers">
+          {%- for post in site.posts %}
+          {%- if post.layout == "paper" %}
+          <li class="cover article paper">
+            <div class="art"><img src="{{ post.figure.file | prepend: '/assets/img/' | relative_url }}" alt="" loading="lazy"></div>
+            <h3{% if post.language != "en" %} lang="{{ post.language }}"{% endif %}><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></h3>
+            <p>{{ post.document_type }}, {{ post.venue | escape }}, {{ post.publication_date }}{% if post.language == "pt-BR" %} (in Portuguese){% endif %}</p>
+          </li>
+          {%- endif %}
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- for group in site.data.articles %}
+      <section class="topic" id="{{ group.topic | slugify }}">
+        <h2>{{ group.topic }}</h2>
+        <ul class="covers">
+          {%- for article in group.articles %}
+          {% include article-card.html article=article %}
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endfor %}
+      <p class="credits">Cover photos based on Unsplash photos by
+        {%- assign credits = "" | split: "" %}
+        {%- for group in site.data.articles %}{% for article in group.articles %}{% if article.credit %}{% assign credits = credits | push: article.credit %}{% endif %}{% endfor %}{% endfor %}
+        {{ credits | sort | array_to_sentence_string }}.</p>
+    </div>
+  </div>
+</div>

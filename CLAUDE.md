@@ -4,8 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Facts
 
-- **What this is**: Vinicius Trevisan's personal portfolio, a single-page Jekyll site on GitHub Pages at viniciustrevisan.com.
-- **Stack**: Jekyll via the `github-pages` gem, Liquid templates, plain CSS/JS. Based on the Agency theme.
+- **What this is**: Vinicius Trevisan's personal portfolio, a Jekyll site on GitHub Pages at viniciustrevisan.com.
+- **Stack**: Jekyll via the `github-pages` gem, Liquid templates, plain CSS/JS with no framework.
 - **Run tests**: none exist. The available check is `bundle exec jekyll build`.
 - **Lint / format**: none configured.
 - **Run locally**: `bundle exec jekyll serve --livereload`
@@ -29,24 +29,30 @@ For local development, uncomment `url: localhost` and comment out `url: https://
 
 ## Architecture
 
-This is a single-page Jekyll site. The page is composed in `_layouts/default.html` by including partials from `_includes/` in order: head, header, about, portfolio_grid, publications, footer, modals, js.
+Pages are `index.html`, `work.html`, `articles.html`, `talks.html`, `about.html` and `404.html`, all on
+`_layouts/default.html`. The menu comes from `_data/nav.yml`.
 
-### Content System
+### Content
 
-Content uses Jekyll posts with a `type` front matter field to distinguish between two collections:
+- **Papers and the work behind them** (`content/publications/_posts/`, layout `paper`): each post is one page that
+  serves both lists. Articles shows it as a paper (`title`, `document_type`, `venue`, `publication_date`). Work shows
+  it as a project (`work_title`, `work_type`, `summary`), and only if `work_title` is set. `featured: true` puts it on the homepage.
+- **Medium articles** (`_data/articles.yml`), **podcasts** (`_data/podcasts.yml`), **About text, services and
+  education** (`_data/profile.yml`). The first About paragraph also opens the homepage.
+- Social links are in `_config.yml`.
 
-- **Portfolio items** (`content/portfolio/_posts/`): Displayed as a grid of clickable cards that open modals. Front matter requires: `type: portfolio`, `modal-id` (unique integer), `thumbnail`, `img`, and other metadata.
-- **Publications** (`content/publications/_posts/`): Displayed as a list with title, journal, abstract, and links. Front matter requires: `type: publication`, `journal`, `abstract`, `paper_url`, and optionally `github_url`.
+Don't use `image` as a post field: `jekyll-feed`, which local builds load from the Gemfile, expects a path there and the
+build fails. Posts use `figure`.
 
-Both collections are iterated from `site.posts` and filtered by `post.type` in the templates.
+### Google Scholar
 
-### Theming
+Papers whose PDF is hosted here have `institution` set, which adds the citation tags in `_includes/citation.html`. The
+permalink must stay in the same directory as the PDF. Moved pages keep their old address through `redirect_from`.
 
-Colors and fonts are configured in `_data/template.yml` (hex values without `#`). The custom plugin `_plugins/hex_to_rgb.rb` provides a `hex_to_rgb` Liquid filter for CSS color values. Main styles are in `_includes/css/vinitrevisan.css`.
+### Styles and images
 
-### Images
-
-Portfolio images go in `content/portfolio/images/` and are referenced by filename in post front matter (`thumbnail` for grid, `img` for modal).
+All styles are in `assets/site.css`; colors are variables at the top, with a dark set under `data-theme='dark'`.
+Images are WebP in `assets/img/`. Strip photo metadata (GPS) before adding one.
 
 ## Growing This Harness
 

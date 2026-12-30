@@ -1,59 +1,48 @@
+---
+layout: default
+---
 {%- comment -%}
-  Abstract page for a self-hosted paper, following Google Scholar's inclusion rules:
-  https://scholar.google.com/intl/en/scholar/inclusion.html
-  - One paper per page, with title, authors, date and full abstract visible.
-  - The page's permalink must be in the same directory as its PDF, or citation_pdf_url is ignored.
-  - The PDF must not exceed 5 MB. Larger originals go in `pdf_full`, which is only a link.
+  One paper per page. Google Scholar needs the title, the authors and the full abstract to be visible.
 {%- endcomment -%}
-{%- assign pdf_url = page.paper_url -%}
-<!DOCTYPE html>
-<html lang="en">
-
-  <head>
-    <meta charset="utf-8">
-    <title>{{ page.title | escape }} | {{ site.title }}</title>
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{ page.abstract | strip_html | truncate: 160 | escape }}">
-    <link rel="canonical" href="{{ site.url }}{{ page.url }}">
-
-    <meta name="citation_title" content="{{ page.title | escape }}">
-    {%- for author in page.authors %}
-    <meta name="citation_author" content="{{ author | escape }}">
-    {%- endfor %}
-    <meta name="citation_publication_date" content="{{ page.publication_date }}">
-    <meta name="citation_dissertation_institution" content="{{ page.institution | escape }}">
-    <meta name="citation_language" content="{{ page.language }}">
-    <meta name="citation_pdf_url" content="{{ pdf_url }}">
-
-    <link rel="stylesheet" href="{{ "/style.css" | prepend: site.baseurl }}">
-    <style>
-      .paper { max-width: 800px; padding-top: 40px; padding-bottom: 60px; }
-      .paper h1 { font-size: 30px; line-height: 1.3; text-transform: none; }
-      .paper h3 { font-size: 18px; font-weight: 400; line-height: 1.4; text-transform: none; }
-      .paper h2 { font-size: 20px; margin-top: 30px; }
-    </style>
-  </head>
-
-  <body>
-    <main class="container paper">
-      <p><a href="/#publications">&larr; {{ site.title }}</a></p>
-      <article>
-        <h1 class="citation_title" lang="{{ page.language }}">{{ page.title }}</h1>
-        <h3 class="citation_author">{{ page.authors | join: ", " }}</h3>
-        <p>{{ page.document_type }}, {{ page.institution }}, {{ page.publication_date }}</p>
-        <h2>Abstract</h2>
-        <p>{{ page.abstract }}</p>
-        {%- if page.language == "pt-BR" %}
-        <p>The full text is available in Portuguese only.</p>
+<article class="wrap">
+  <header class="page-head">
+    <p class="crumbs"><a href="{{ '/work/' | relative_url }}">Work</a></p>
+    <h1 class="citation_title"{% if page.language != "en" %} lang="{{ page.language }}"{% endif %}>{{ page.title | escape }}</h1>
+    <p class="authors citation_author">{{ page.authors | join: ", " }}</p>
+    <p>{{ page.summary }}</p>
+  </header>
+  <figure>
+    <div class="shot{% if page.figure.diagram %} fit{% endif %}"><img src="{{ page.figure.file | prepend: '/assets/img/' | relative_url }}" width="{{ page.figure.width }}" height="{{ page.figure.height }}" alt="{{ page.figure.alt | escape }}"></div>
+    <figcaption>{{ page.figure.caption }}</figcaption>
+  </figure>
+  <div class="detail">
+    <div class="prose">
+      <h2>Abstract</h2>
+      <p>{{ page.abstract }}</p>
+      {%- if page.extra_figure %}
+      <figure>
+        <img src="{{ page.extra_figure.file | prepend: '/assets/img/' | relative_url }}" width="{{ page.extra_figure.width }}" height="{{ page.extra_figure.height }}" alt="{{ page.extra_figure.alt | escape }}" loading="lazy">
+        <figcaption>{{ page.extra_figure.caption }}</figcaption>
+      </figure>
+      {%- endif %}
+    </div>
+    <aside class="facts">
+      <dl>
+        <dt>Type</dt><dd>{{ page.document_type }}</dd>
+        <dt>Published at</dt><dd>{{ page.venue | escape }}</dd>
+        <dt>Year</dt><dd>{{ page.publication_date }}</dd>
+        <dt>Language</dt><dd>{% if page.language == "pt-BR" %}Portuguese only{% else %}English{% endif %}</dd>
+      </dl>
+      <ul>
+        <li><a href="{{ page.paper_url }}">Read the paper{% if page.institution %} (PDF){% endif %}</a></li>
+        {%- if page.pdf_full %}
+        <li><a href="{{ page.pdf_full }}">Full-quality PDF ({{ page.pdf_full_size }})</a></li>
         {%- endif %}
-        <p>
-          <a href="{{ pdf_url }}">Read the paper (PDF)</a>
-          {%- if page.pdf_full %}
-          &nbsp;&middot;&nbsp;
-          <a href="{{ page.pdf_full }}">Full-quality PDF ({{ page.pdf_full_size }})</a>
-          {%- endif %}
-        </p>
-      </article>
-    </main>
-  </body>
-</html>
+        {%- for link in page.links %}
+        <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+        {%- endfor %}
+      </ul>
+    </aside>
+  </div>
+  <p class="next"><a href="{{ '/work/' | relative_url }}">All work</a></p>
+</article>

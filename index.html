@@ -1,4 +1,89 @@
 ---
 layout: default
+collage:
+  - image: portrait.webp
+    url: /about/
+    label: About Vinícius Trevisan
+    class: large
+  - image: camera-photo.webp
+    url: /content/portfolio/assets/3d60.html
+    label: 3D60, a camera that films in 360° and 3D
+  - image: scicast-551.webp
+    url: https://www.deviante.com.br/podcasts/scicast-551/
+    label: "Podcast: Arte e as Inteligências Artificiais"
+  - image: sketch-card.webp
+    url: /content/portfolio/assets/masters-dissertation.html
+    label: Turning sketches into images with GANs
+    class: fit
+  - image: article-boruta.webp
+    url: https://medium.com/data-science/boruta-shap-an-amazing-tool-for-feature-selection-every-data-scientist-should-know-33a5f01285c0
+    label: "Article: Boruta SHAP"
+  - image: scicast-688.webp
+    url: https://www.deviante.com.br/podcasts/scicast-688/
+    label: "Podcast: O que é Computação Quântica?"
 ---
+<section class="opening">
+  <div class="wrap">
+    <div>
+      <h1>{{ site.title }}</h1>
+      <p class="role">{{ site.title_complement }}</p>
+      <p>{{ site.data.profile.about[0] }}</p>
+      <div class="actions">
+        <a class="button primary" href="{{ '/work/' | relative_url }}">See my work</a>
+        <a class="button" href="{{ '/about/' | relative_url }}">About me</a>
+      </div>
+    </div>
+    <div class="collage">
+      {%- for tile in page.collage %}
+      {%- assign first = tile.url | slice: 0 %}
+      <a{% if tile.class %} class="{{ tile.class }}"{% endif %} href="{% if first == "/" %}{{ tile.url | relative_url }}{% else %}{{ tile.url }}{% endif %}"><img src="{{ tile.image | prepend: '/assets/img/' | relative_url }}" alt="{{ tile.label | escape }}"></a>
+      {%- endfor %}
+    </div>
+  </div>
+</section>
 
+<section class="wrap block">
+  <h2>What I do</h2>
+  {% include services.html %}
+</section>
+
+<section class="band work">
+  <div class="wrap block">
+    <div class="head"><h2>Selected work</h2><a href="{{ '/work/' | relative_url }}">All work</a></div>
+    <div class="trio">
+      {%- for post in site.posts %}
+      {%- if post.work_title and post.featured %}
+      {% include work-card.html work=post %}
+      {%- endif %}
+      {%- endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="band articles">
+  <div class="wrap block">
+    <div class="head"><h2>Articles</h2><a href="{{ '/articles/' | relative_url }}">All articles</a></div>
+    <ul class="feature">
+      {%- for position in (1..5) %}
+      {%- for group in site.data.articles %}
+      {%- for article in group.articles %}
+      {%- if article.featured == position %}
+      {%- if position == 1 %}
+      {% include article-card.html article=article class="first" %}
+      {%- else %}
+      {% include article-card.html article=article %}
+      {%- endif %}
+      {%- endif %}
+      {%- endfor %}
+      {%- endfor %}
+      {%- endfor %}
+    </ul>
+  </div>
+</section>
+
+<section class="band talks">
+  <div class="wrap block">
+    <div class="head"><h2>Podcasts</h2><a href="{{ '/talks/' | relative_url }}">All talks</a></div>
+    {% include podcasts.html %}
+  </div>
+</section>

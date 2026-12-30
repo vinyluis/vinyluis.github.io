@@ -1,0 +1,8 @@
+<div class="services">
+  {%- for service in site.data.profile.services %}
+  <div>
+    <h3>{{ service.title }}</h3>
+    <p>{{ service.text }}</p>
+  </div>
+  {%- endfor %}
+</div>
