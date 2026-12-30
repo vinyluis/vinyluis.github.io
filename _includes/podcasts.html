@@ -1,0 +1,11 @@
+{%- for row in site.data.podcasts %}
+<ul class="episodes">
+  {%- for episode in row.episodes %}
+  <li class="cover" style="--ratio: {{ episode.width | times: 1.0 | divided_by: episode.height | round: 3 }}">
+    <div class="art"><img src="{{ episode.image | prepend: '/assets/img/' | relative_url }}" width="{{ episode.width }}" height="{{ episode.height }}" alt="" loading="lazy"></div>
+    <h3 lang="pt-BR"><a href="{{ episode.url }}">{{ episode.title | escape }}</a></h3>
+    <p>{{ episode.show }}</p>
+  </li>
+  {%- endfor %}
+</ul>
+{%- endfor %}

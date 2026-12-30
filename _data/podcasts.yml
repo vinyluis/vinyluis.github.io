@@ -1,0 +1,33 @@
+# Episodes in rows. Covers keep their own proportions, so each row lines up at one height.
+- episodes:
+    - title: O que é Computação Quântica?
+      show: SciCast 688
+      url: https://www.deviante.com.br/podcasts/scicast-688/
+      image: scicast-688.webp
+      width: 900
+      height: 338
+    - title: Midjourney, DALL-E e IA generativa para imagens
+      show: Hipsters Ponto Tech 353
+      url: https://www.hipsters.tech/midjourney-dall-e-e-ia-generativa-para-imagens-hipsters-ponto-tech-353/
+      image: hipsters-353.webp
+      width: 900
+      height: 471
+- episodes:
+    - title: Tony Hoare
+      show: SciCast 653
+      url: https://www.deviante.com.br/podcasts/scicast-653/
+      image: scicast-653.webp
+      width: 900
+      height: 338
+    - title: Arte e as Inteligências Artificiais
+      show: SciCast 551
+      url: https://www.deviante.com.br/podcasts/scicast-551/
+      image: scicast-551.webp
+      width: 900
+      height: 338
+    - title: Perfil Geográfico
+      show: SciCast 628
+      url: https://www.deviante.com.br/podcasts/scicast-628/
+      image: scicast-628.webp
+      width: 900
+      height: 338

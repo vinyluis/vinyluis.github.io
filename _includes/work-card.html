@@ -1,0 +1,13 @@
+{%- comment -%}
+  Parameters: work, class (optional).
+  Describes the project, not its paper: work may have no paper. Papers are listed on the Articles page.
+{%- endcomment -%}
+{%- assign figure = include.work.card_figure | default: include.work.figure -%}
+<article class="project{% if include.class %} {{ include.class }}{% endif %}">
+  <div class="shot{% if figure.diagram %} fit{% endif %}"><img src="{{ figure.file | prepend: '/assets/img/' | relative_url }}" width="{{ figure.width }}" height="{{ figure.height }}" alt="{{ include.work.figure.alt | escape }}" loading="lazy"></div>
+  <div>
+    <h3><a href="{{ include.work.url | relative_url }}">{{ include.work.work_title | escape }}</a></h3>
+    <p class="muted">{{ include.work.work_type }}, {{ include.work.date | date: "%Y" }}</p>
+    <p>{{ include.work.summary }}</p>
+  </div>
+</article>

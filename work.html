@@ -1,0 +1,19 @@
+---
+layout: default
+title: Work
+permalink: /work/
+description: Projects, research and teaching by Vinícius Trevisan on generative adversarial networks, image synthesis and computer vision.
+---
+<div class="wrap">
+  <header class="page-head">
+    <h1>Work</h1>
+    <p>Projects, research and teaching. Any papers that came out of them are also on the <a href="{{ '/articles/#papers' | relative_url }}">Articles page</a>.</p>
+  </header>
+  <div class="rows">
+    {%- for post in site.posts %}
+    {%- if post.work_title %}
+    {% include work-card.html work=post class="lead" %}
+    {%- endif %}
+    {%- endfor %}
+  </div>
+</div>

@@ -1,20 +1,25 @@
-  <footer>
-        <div class="container">
-            <div class="row">
-                <div class="col-md-4">
-                    <span class="copyright">Copyright &copy; {{ site.title }} {{ 'now' | date: "%Y" }}</span>
-                </div>
-                <div class="col-md-4">
-                    <ul class="list-inline social-buttons">
-                        {% for network in site.social %}
-                        <li><a href="{{ network.url }}"><i class="fa fa-{{ network.title }}"></i></a>
-                        </li>
-                        {% endfor %}
-                    </ul>
-                </div>
-                <div class="col-md-4">
-                    <p class="text-justify">The website was built with Jekyll,<br> based on <a href="https://y7kim.github.io/agency-jekyll-theme", target="_blank">Agency Theme</a></p>
-                </div>
-            </div>
-        </div>
-    </footer>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>
+      <strong>{{ site.title }}</strong>
+      <p class="muted">{{ site.title_complement }}</p>
+    </div>
+    <ul>
+      {%- for item in site.data.nav %}
+      <li><a href="{{ item.url | relative_url }}">{{ item.title }}</a></li>
+      {%- endfor %}
+    </ul>
+    <ul>
+      {%- for network in site.social %}
+      <li><a href="{{ network.url }}">{{ network.title }}</a></li>
+      {%- endfor %}
+    </ul>
+  </div>
+</footer>
+<script>
+  document.getElementById('theme').addEventListener('click', function () {
+    var root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    try { localStorage.setItem('theme', root.dataset.theme); } catch (e) {}
+  });
+</script>

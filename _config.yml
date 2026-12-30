@@ -14,18 +14,21 @@ title_complement: AI Engineer | MSc in Deep Learning
 # email: your-email@domain.com
 description: "Vinícius Trevisan is an AI engineer building LLM workflows, agents, and machine learning systems. Projects, publications, articles, and talks on AI and computer vision."
 
-# Social networks usernames (many more available: google-plus, flickr, dribbble, pinterest, instagram, tumblr, linkedin, etc.)
+# Social networks
 social:
-  - title: linkedin
+  - title: LinkedIn
     url: https://www.linkedin.com/in/vinicius-trevisan/
-  - title: medium
+  - title: Medium
     url: https://medium.com/@vinicius_trevisan
-  - title: github
+  - title: GitHub
     url: https://github.com/vinyluis
 
 # Build settings
 markdown: kramdown
 permalink: pretty
+plugins:
+  - jekyll-feed
+  - jekyll-redirect-from
 
 # Setting this replaces Jekyll 3's default excludes, so they are repeated here
 exclude:
@@ -39,45 +42,3 @@ exclude:
   - vendor/cache/
   - vendor/gems/
   - vendor/ruby/
-
-# ----- DEFAULT UNUSED SETTINGS
-
-# Postal address (add as many lines as necessary)
-# address:
-#   - line: 3481 Melrose Place
-#   - line: Beverly Hills, CA 90210
-
-# Team names, titles and social links
-# people:
-# - name: Kay Garland
-#   pic: 1
-#   position: Lead Designer
-#   social:
-#     - title: twitter
-#       url: #
-#     - title: facebook
-#       url: #
-#     - title: stack-overflow
-#       url: #
-
-# - name: Larry Parker
-#   pic: 2
-#   position: Lead Marketer
-#   social:
-#     - title: twitter
-#       url: #
-#     - title: facebook
-#       url: #
-#     - title: linkedin
-#       url: #
-
-# - name: Diana Petersen
-#   pic: 3
-#   position: Lead Developer
-#   social:
-#     - title: twitter
-#       url: #
-#     - title: facebook
-#       url: #
-#     - title: google-plus
-#       url: #
