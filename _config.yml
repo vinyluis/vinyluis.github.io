@@ -27,6 +27,18 @@ social:
 markdown: kramdown
 permalink: pretty
 
+# Setting this replaces Jekyll 3's default excludes, so they are repeated here
+exclude:
+  - CLAUDE.md
+  - CNAME
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor/bundle/
+  - vendor/cache/
+  - vendor/gems/
+  - vendor/ruby/
+
 # ----- DEFAULT UNUSED SETTINGS
 
 # Postal address (add as many lines as necessary)
