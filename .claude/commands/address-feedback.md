@@ -5,8 +5,8 @@ description: Triage reviewer feedback on a PR, act on it, reply per thread, and 
 
 Address review feedback on: `{{arg1}}`
 
-Reviewer feedback is the highest-signal inlet the harness has — it's the only one where a
-human found something you missed. Treat the fixes as the near-term work and the
+Reviewer feedback is the highest-signal inlet the harness has — it's the only one where
+someone else found something you missed. Treat the fixes as the near-term work and the
 introspection as the durable one.
 
 ## 1. Collect
@@ -31,7 +31,8 @@ Before applying anything that rests on a claim about runtime behavior or data, *
 the claim by executing it**, not by reading code and inferring. A fix built on a false
 premise sends the next reviewer down the same wrong path.
 
-Wait for agreement on the triage before making changes.
+When the feedback came from a person, wait for agreement on the triage before making
+changes. Findings from the `/wrap-up` subagent review are yours to resolve.
 
 ## 3. Apply
 
@@ -53,7 +54,7 @@ one summary comment — threads stay attached to the code and survive follow-up 
 
 Invoke the **`harness-introspection`** skill with inlet `/address-feedback`.
 
-The signal: **what did a human have to correct?** This inlet has the strongest claim on
+The signal: **what did the reviewer have to correct?** This inlet has the strongest claim on
 producing a real rule, because the miss was caught by someone with context you didn't
 have. Ask why it wasn't caught during implementation *or* self-review — a finding that
 got past both is pointing at a gap in the harness, not just at one change.

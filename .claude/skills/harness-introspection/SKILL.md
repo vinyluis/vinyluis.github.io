@@ -22,7 +22,7 @@ Whoever invokes this skill states which inlet fired and what the raw signal was:
 | --- | --- |
 | `/implement` | Something you had to discover — a convention, a gotcha, a non-obvious wiring — that was not written down anywhere |
 | `/wrap-up` | A finding self-review caught that you should have caught while writing |
-| `/address-feedback` | A correction a human reviewer made |
+| `/address-feedback` | A correction a reviewer made |
 | `/review-pr` | Something you had to infer to judge code you didn't write, or a finding you drafted and withdrew |
 | Mid-session correction | The user corrected you, interrupted a tool call, rejected an approach, or repeated a preference you'd already been given |
 

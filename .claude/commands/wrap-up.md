@@ -20,7 +20,8 @@ land, so run the steps in order and let a failure stop it.
 ## 2. Validate
 
 Run the lint and test commands from `CLAUDE.md` § Project Facts. **Run them now** — output
-from before your last edit doesn't count.
+from before your last edit doesn't count. `jekyll build` exits 0 even when a post's front
+matter is broken, so treat any `Error:` line in its output as a failure.
 
 Report what you ran and what it said. A failure here stops the wrap-up; fix it and re-run
 rather than noting it and continuing.

@@ -40,6 +40,40 @@ run 'git checkout .' 2
 run 'git restore .' 2
 run 'rm -rf /' 2
 run 'rm -rf ~' 2
+run 'git -C /repo reset --hard' 2              # global options before the subcommand
+run 'git -C /repo push --force origin main' 2
+run 'git -c a.b=c add -A' 2
+run 'git add ./' 2
+run 'git commit -n -m x' 2
+run 'git commit -anm x' 2
+run 'git checkout -- .' 2
+run 'git checkout HEAD -- .' 2
+run 'git restore --worktree .' 2
+run 'git restore --staged --worktree .' 2
+run 'git clean -d -f' 2
+run 'git clean -d --force' 2
+run 'git push origin +main' 2
+run 'git push origin +main:main' 2
+run 'git push -fu origin main' 2
+run 'git push --force origin refs/heads/main' 2
+run 'git push --force origin HEAD:refs/heads/develop' 2
+run 'git push --force origin HEAD' 2
+run 'git push --force origin release/1.0' 2
+run 'git push --force --all origin' 2
+run 'git push --mirror origin' 2
+run 'git push origin --delete develop' 2
+run 'git push origin :main' 2
+run 'rm -rf ~/*' 2
+run 'rm -rf "$HOME"/' 2
+run 'rm -rf ~; echo done' 2
+run 'rm -rf /; echo done' 2
+run 'echo hi && rm -r -f /*' 2
+run 'bash -lc "cd x; git reset --hard"' 2
+run 'x=$(git reset --hard)' 2
+run 'echo "$(git reset --hard)"' 2             # substitution inside double quotes
+run 'echo "`git reset --hard`"' 2
+run $'git status\ngit reset --hard' 2          # newline separates commands
+run $'cat <<E\ndon\'t\nE\ngit reset --hard' 2  # unbalanced quote falls back to a plain split
 
 # --- must allow ---
 run 'git push --force origin feature/my-thing' 0
@@ -52,6 +86,21 @@ run 'rm -rf node_modules' 0
 run 'echo main && git status' 0
 run 'git log --oneline develop..HEAD' 0
 run 'npm test' 0
+run 'git commit -m "Explain why git reset --hard is blocked"' 0
+run 'git commit -m "Document --no-verify"' 0
+run 'git commit -mnew' 0
+run 'git push --force origin feature/x && git checkout develop' 0
+run 'git push origin feature/x && gh pr create --base develop -f' 0
+run 'git push origin feat && rm -f tmp.txt' 0
+run 'git push -u origin feature/main-page' 0
+run 'git push origin --delete feature/x' 0
+run 'git restore --staged .' 0
+run 'git checkout develop -- src/main.py' 0
+run 'git add .gitignore .claude/lessons.md' 0
+run 'git clean -nd' 0
+run 'gh pr merge 1 --merge' 0
+run 'rm -rf ~/tmp/build/' 0
+run 'rm -rf ./dist/*' 0
 
 printf '\n%d passed, %d failed\n' "$pass" "$fail"
 [ "$fail" -eq 0 ]

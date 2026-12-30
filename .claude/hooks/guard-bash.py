@@ -17,6 +17,7 @@ ordinary development; judgment calls belong in the rules files instead.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shlex
 import sys
@@ -24,125 +25,204 @@ import sys
 BLOCK_EXIT_CODE = 2
 ALLOW_EXIT_CODE = 0
 
-PROTECTED_BRANCHES = ("develop", "master", "main")
+PROTECTED_BRANCHES = frozenset({"develop", "master", "main"})
+PROTECTED_PREFIX = "release/"
+HEADS_PREFIX = "refs/heads/"
 
-# Targets that make a recursive force-delete catastrophic rather than routine.
-CATASTROPHIC_RM_TARGETS = frozenset({"/", "/*", "~", "~/", "$HOME", "${HOME}"})
+# Targets that make a recursive force-delete catastrophic rather than routine, after
+# trailing slashes and globs are removed. The empty string is the filesystem root.
+CATASTROPHIC_RM_TARGETS = frozenset({"", "~", "$HOME", "${HOME}", os.path.expanduser("~")})
 
-SHELL_SEPARATORS = frozenset({"&&", "||", ";", "|", "&"})
+# Pathspecs that mean "everything here".
+WHOLE_TREE_PATHS = frozenset({".", "./", "*", ":/"})
 
-# Simple substring/regex rules: (pattern, reason shown to the model).
-PATTERN_RULES: list[tuple[re.Pattern[str], str]] = [
-  (
-    re.compile(r"--no-verify\b"),
-    "--no-verify bypasses pre-commit hooks. If a hook fails, fix what it caught.",
-  ),
-  (
-    re.compile(r"--no-gpg-sign\b"),
-    "--no-gpg-sign bypasses commit signing.",
-  ),
-  (
-    re.compile(r"\bgit\s+(?:-\S+\s+)*add\s+(?:-\S+\s+)*(?:-A\b|--all\b|\.(?:\s|$)|\*(?:\s|$))"),
-    "Bulk staging sweeps in unrelated files, build artifacts, and worktree noise. "
-    "Stage files by name.",
-  ),
-  (
-    re.compile(r"\bgit\s+(?:-\S+\s+)*reset\s+(?:-\S+\s+)*--hard\b"),
-    "git reset --hard discards uncommitted work irreversibly.",
-  ),
-  (
-    re.compile(r"\bgit\s+(?:-\S+\s+)*clean\s+(?:-\S*[fF]\S*)"),
-    "git clean -f deletes untracked files irreversibly.",
-  ),
-  (
-    re.compile(r"\bgit\s+(?:-\S+\s+)*(?:checkout|restore)\s+\.(?:\s|$)"),
-    "This discards all uncommitted changes in the working tree.",
-  ),
-]
+SHELLS = frozenset({"bash", "sh", "zsh", "dash"})
+PUNCTUATION = "();<>|&\n"
 
-FORCE_PUSH_FLAGS = re.compile(r"(?:--force(?:-with-lease)?\b|(?<![\w-])-f(?![\w-])|\s\+[\w./-]+:)")
-GIT_PUSH = re.compile(r"\bgit\s+(?:-\S+\s+)*push\b")
+# Options whose value is the next token, so it is not mistaken for a subcommand or a ref.
+GIT_VALUE_OPTIONS = frozenset(
+  {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--config-env"}
+)
+PUSH_VALUE_OPTIONS = frozenset({"-o", "--push-option", "--repo", "--receive-pack", "--exec"})
+
+# Short options that take a value: the rest of their cluster is that value, not flags.
+COMMIT_VALUE_FLAGS = "mFCctSu"
+PUSH_VALUE_FLAGS = "o"
+CLEAN_VALUE_FLAGS = "e"
 
 
-def _is_force_push(command: str) -> bool:
-  """Return True when the command is a git push carrying any force variant.
+def _simple_commands(command: str) -> list[list[str]]:
+  """Split a shell command string into the token lists of its simple commands.
+
+  Quoted text stays one token, so a commit message that mentions a blocked command is not
+  mistaken for one. Unbalanced quotes (common in heredocs) fall back to a plain split.
 
   :param command [str]: the full shell command string
   """
-  if not GIT_PUSH.search(command):
-    return False
-  return bool(FORCE_PUSH_FLAGS.search(command))
+  command = command.replace("\\\n", " ")
+  lexer = shlex.shlex(command, posix=True, punctuation_chars=PUNCTUATION)
+  lexer.whitespace = " \t\r"
+  lexer.whitespace_split = True
+  lexer.commenters = ""
+  try:
+    tokens = list(lexer)
+  except ValueError:
+    spaced = re.sub(f"([{re.escape(PUNCTUATION)}`])", r" \1 ", command)
+    tokens = [token.strip("\"'") for token in re.split(r"[ \t\r]+", spaced)]
+
+  commands: list[list[str]] = [[]]
+  for token in tokens:
+    if token and all(char in PUNCTUATION + "`" for char in token):
+      commands.append([])
+    elif re.search(r"\s", token):
+      commands[-1].append(token)
+    else:
+      commands[-1].append(token.strip("`"))
+  return [tokens for tokens in commands if tokens]
 
 
-def _names_protected_branch(command: str) -> str | None:
-  """Return the protected branch named in the command, if any.
+def _substitutions(token: str) -> list[str]:
+  """Return the command substitutions embedded in a quoted token.
 
-  :param command [str]: the full shell command string
+  :param token [str]: a single shell token
   """
-  for branch in PROTECTED_BRANCHES:
-    if re.search(rf"(?<![\w/-]){re.escape(branch)}(?![\w-])", command):
-      return branch
-  if re.search(r"(?<![\w/-])release/[\w./-]+", command):
-    return "a release branch"
+  return token.split("$(")[1:] + token.split("`")[1::2]
+
+
+def _short_flags(args: list[str], value_flags: str = "") -> set[str]:
+  """Return the letters of all short options, including clusters such as ``-fu``.
+
+  :param args [list[str]]: the arguments to scan
+  :param value_flags [str]: letters that take a value, which ends their cluster
+  """
+  flags: set[str] = set()
+  for arg in args:
+    if not arg.startswith("-") or arg.startswith("--"):
+      continue
+    for letter in arg[1:]:
+      flags.add(letter)
+      if letter in value_flags:
+        break
+  return flags
+
+
+def _positionals(args: list[str], value_options: frozenset[str] = frozenset()) -> list[str]:
+  """Return the arguments that are neither options nor option values.
+
+  :param args [list[str]]: the arguments to scan
+  :param value_options [frozenset[str]]: options that consume the next argument
+  """
+  found: list[str] = []
+  skip = False
+  for arg in args:
+    if skip:
+      skip = False
+    elif arg in value_options:
+      skip = True
+    elif not arg.startswith("-"):
+      found.append(arg)
+  return found
+
+
+def _is_protected(branch: str) -> bool:
+  """Return True for a branch whose history is shared.
+
+  :param branch [str]: the branch name, without ``refs/heads/``
+  """
+  return branch in PROTECTED_BRANCHES or branch.startswith(PROTECTED_PREFIX)
+
+
+def _push_violation(args: list[str]) -> str | None:
+  """Return a block reason for the arguments of a git push, if any.
+
+  :param args [list[str]]: the arguments after ``push``
+  """
+  flags = _short_flags(args, PUSH_VALUE_FLAGS)
+  force = "f" in flags or any(arg.startswith("--force") for arg in args)
+  delete = "d" in flags or "--delete" in args
+  if "--mirror" in args:
+    return "git push --mirror overwrites and deletes every branch on the remote."
+  if force and ("--all" in args or "--branches" in args):
+    return "Force-pushing all branches rewrites the protected ones too."
+
+  refspecs = _positionals(args, PUSH_VALUE_OPTIONS)[1:]
+  if force and not refspecs:
+    return (
+      "Force push with no explicit remote and branch. The target resolves to the "
+      "current branch, which this guard cannot verify is safe. Name them explicitly "
+      "(git push --force origin <branch>) if the target is a feature branch."
+    )
+  for refspec in refspecs:
+    forced = force or refspec.startswith("+")
+    source, colon, target = refspec.lstrip("+").partition(":")
+    branch = (target if colon else source).removeprefix(HEADS_PREFIX)
+    if (delete or (colon and not source)) and _is_protected(branch):
+      return f"Deleting {branch} on the remote removes a shared branch."
+    if forced and _is_protected(branch):
+      return (
+        f"Force-pushing to {branch} rewrites shared history and discards commits other "
+        "clones may already have."
+      )
+    if forced and branch in ("", "HEAD", "@"):
+      return "Force push to an unnamed branch. Name the target branch explicitly."
   return None
 
 
-def _has_explicit_target(command: str) -> bool:
-  """Return True when the push names both a remote and a refspec.
+def _git_violation(args: list[str]) -> str | None:
+  """Return a block reason for a git invocation, if any.
 
-  A force push with no explicit target resolves against the current branch, which this
-  guard cannot see — so it is treated as ambiguous and blocked. Naming the branch
-  explicitly is the escape hatch.
-
-  :param command [str]: the full shell command string
+  :param args [list[str]]: the arguments after ``git``
   """
-  match = GIT_PUSH.search(command)
-  if not match:
-    return False
-  tail = command[match.end():]
-  positional = [
-    token
-    for token in tail.split()
-    if not token.startswith("-") and token not in SHELL_SEPARATORS
-  ]
-  return len(positional) >= 2
-
-
-def _catastrophic_rm(command: str) -> bool:
-  """Return True for a recursive force-delete aimed at root or the home directory.
-
-  :param command [str]: the full shell command string
-  """
-  try:
-    tokens = shlex.split(command)
-  except ValueError:
-    tokens = command.split()
-
   index = 0
-  while index < len(tokens):
-    if tokens[index] != "rm":
-      index += 1
-      continue
+  while index < len(args) and args[index].startswith("-"):
+    index += 2 if args[index] in GIT_VALUE_OPTIONS else 1
+  if index >= len(args):
+    return None
+  subcommand, rest = args[index], args[index + 1:]
+  whole_tree = any(path in WHOLE_TREE_PATHS for path in _positionals(rest))
 
-    flags = ""
-    targets: list[str] = []
-    for token in tokens[index + 1:]:
-      if token in SHELL_SEPARATORS:
-        break
-      if token.startswith("--"):
-        flags += {"--recursive": "r", "--force": "f"}.get(token, "")
-        continue
-      if token.startswith("-"):
-        flags += token[1:]
-        continue
-      targets.append(token)
+  if "--no-verify" in rest or (
+    subcommand == "commit" and "n" in _short_flags(rest, COMMIT_VALUE_FLAGS)
+  ):
+    return "--no-verify bypasses pre-commit hooks. If a hook fails, fix what it caught."
+  if "--no-gpg-sign" in rest:
+    return "--no-gpg-sign bypasses commit signing."
+  if subcommand == "push":
+    return _push_violation(rest)
+  if subcommand == "add" and (whole_tree or "--all" in rest or "A" in _short_flags(rest)):
+    return (
+      "Bulk staging sweeps in unrelated files, build artifacts, and worktree noise. "
+      "Stage files by name."
+    )
+  if subcommand == "reset" and "--hard" in rest:
+    return "git reset --hard discards uncommitted work irreversibly."
+  if subcommand == "clean" and (
+    "--force" in rest or "f" in _short_flags(rest, CLEAN_VALUE_FLAGS)
+  ):
+    return "git clean -f deletes untracked files irreversibly."
+  if subcommand in ("checkout", "restore") and whole_tree:
+    flags = _short_flags(rest)
+    staged = "--staged" in rest or "S" in flags
+    worktree = "--worktree" in rest or "W" in flags
+    if subcommand == "checkout" or worktree or not staged:
+      return "This discards all uncommitted changes in the working tree."
+  return None
 
-    recursive_and_forced = ("r" in flags.lower()) and ("f" in flags.lower())
-    if recursive_and_forced and any(target in CATASTROPHIC_RM_TARGETS for target in targets):
-      return True
-    index += 1
 
-  return False
+def _rm_violation(args: list[str]) -> str | None:
+  """Return a block reason for a recursive force-delete of root or the home directory.
+
+  :param args [list[str]]: the arguments after ``rm``
+  """
+  flags = _short_flags(args)
+  recursive = "--recursive" in args or bool(flags & {"r", "R"})
+  force = "--force" in args or "f" in flags
+  if not (recursive and force):
+    return None
+  for target in _positionals(args):
+    if target and re.sub(r"(?:/+\*?)+$", "", target) in CATASTROPHIC_RM_TARGETS:
+      return "Recursive force-delete targeting root or the home directory."
+  return None
 
 
 def evaluate(command: str) -> str | None:
@@ -150,27 +230,22 @@ def evaluate(command: str) -> str | None:
 
   :param command [str]: the full shell command string
   """
-  for pattern, reason in PATTERN_RULES:
-    if pattern.search(command):
-      return reason
-
-  if _is_force_push(command):
-    branch = _names_protected_branch(command)
-    if branch:
-      return (
-        f"Force-pushing to {branch} rewrites shared history and discards commits other "
-        "clones may already have."
-      )
-    if not _has_explicit_target(command):
-      return (
-        "Force push with no explicit remote and branch. The target resolves to the "
-        "current branch, which this guard cannot verify is safe. Name them explicitly "
-        "(git push --force origin <branch>) if the target is a feature branch."
-      )
-
-  if _catastrophic_rm(command):
-    return "Recursive force-delete targeting root or the home directory."
-
+  for tokens in _simple_commands(command):
+    for index, token in enumerate(tokens):
+      name, args = os.path.basename(token), tokens[index + 1:]
+      nested = _substitutions(token)
+      reason = None
+      if name == "git":
+        reason = _git_violation(args)
+      elif name == "rm":
+        reason = _rm_violation(args)
+      elif name == "eval":
+        nested = [" ".join(args)]
+      elif name in SHELLS and "c" in _short_flags(args):
+        nested = _positionals(args)
+      reason = reason or next(filter(None, map(evaluate, nested)), None)
+      if reason:
+        return reason
   return None
 
 

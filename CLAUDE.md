@@ -63,7 +63,7 @@ So the single most important behavior here is capturing signal when it appears.
 | --- | --- | --- |
 | `/implement` | What I had to figure out that wasn't written down | End of implementation |
 | `/wrap-up` | What self-review caught that I should have caught while writing | After the review gate |
-| `/address-feedback` | What a human reviewer corrected | After triaging feedback |
+| `/address-feedback` | What a reviewer corrected | After triaging feedback |
 | `/review-pr` | What I had to infer to judge code I didn't write | After posting findings |
 | Mid-session correction | The user corrects me, interrupts a tool call, rejects an approach, or repeats a preference I already heard | Immediately |
 

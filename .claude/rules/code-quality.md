@@ -1,6 +1,6 @@
 ---
 description: Bug-class rules that apply while editing source. Seeded with model-behavior corrections only; grows from real incidents via harness-introspection.
-globs: ["**/*.py", "**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx", "**/*.go", "**/*.rb", "**/*.java", "**/*.rs"]
+globs: ["**/*.html", "**/*.css", "**/*.js", "**/*.yml", "**/*.xml", "**/*.rb", "**/*.py", "**/*.sh", "content/**/*.md"]
 ---
 
 # Code Quality
