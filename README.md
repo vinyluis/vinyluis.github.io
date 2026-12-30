@@ -6,6 +6,8 @@ The website was built with Jekyll, based on [Agency Theme](https://y7kim.github.
 
 ## About me
 
-I am an experienced data scientist, having worked in many data science and machine learning projects in finance and elevator maintenance industries. I believe I have a strong sense of integration between the data product developed by the data scientists and how the business operates with this product to generate revenue.
+I’m an AI engineer. I design and build AI systems end to end, from LLM workflows and agents built with tools like LangGraph to machine learning and computer vision models.
 
-The focus of my studies for my Master’s Degree (and future PhD) is the use of deep learning techniques for image-based applications, such as computer vision and image synthesis with generative adversarial networks (GANs). I wish to use these skills beyond the scope of academic research to also impact businesses.
+I also work on how software gets built with AI: coding agents that write, review, and test code, with harnesses that help them learn from their mistakes and improve over time.
+
+My master’s research was on generative adversarial networks for image synthesis, and I’ve published and taught on the subject.
