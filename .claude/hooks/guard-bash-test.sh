@@ -73,7 +73,22 @@ run 'x=$(git reset --hard)' 2
 run 'echo "$(git reset --hard)"' 2             # substitution inside double quotes
 run 'echo "`git reset --hard`"' 2
 run $'git status\ngit reset --hard' 2          # newline separates commands
-run $'cat <<E\ndon\'t\nE\ngit reset --hard' 2  # unbalanced quote falls back to a plain split
+run $'cat <<E\ndon\'t\nE\ngit reset --hard' 2  # apostrophe in a heredoc
+run $'# don\'t keep edits\ngit reset --hard\n# we\'re clean' 2  # apostrophes in comments
+run $'cat <<E\ndon\'t\nE\ngit add -A\n# it\'s done' 2
+run 'git push --force origin 2>&1' 2           # a redirection is not a branch
+run 'git push -f origin 2>&1 | tail -5' 2
+run 'git push >/dev/null --force origin main' 2
+run 'git push --force origin "$BRANCH"' 2      # the target cannot be checked
+run 'git push --force origin $(git branch --show-current)' 2
+run 'git -C $(git rev-parse --show-toplevel) reset --hard' 2
+run 'git commit -m $(date +%s) --no-verify' 2
+run $'bash <<E\ngit reset --hard\nE' 2         # a heredoc that a shell runs
+run $'cat <<E | bash\ngit reset --hard\nE' 2
+run 'bash <<< "git reset --hard"' 2
+run $'git reset \\\n  --hard' 2
+run '(cd x && git reset --hard)' 2
+run 'if true; then git reset --hard; fi' 2
 
 # --- must allow ---
 run 'git push --force origin feature/my-thing' 0
@@ -86,6 +101,14 @@ run 'rm -rf node_modules' 0
 run 'echo main && git status' 0
 run 'git log --oneline develop..HEAD' 0
 run 'npm test' 0
+run $'git commit -m "$(cat <<\'E\'\nDon\'t run git reset --hard (ever)\nE\n)"' 0
+run $'cat > notes.md <<\'E\'\ngit reset --hard\nE\necho ok' 0
+run "git commit -m 'Explain \`git reset --hard\`'" 0
+run 'git commit -m "Explain \`git reset --hard\`"' 0
+run 'ls # never git reset --hard' 0
+run 'git push --force origin feature/x 2>&1 | tail -5' 0
+run 'git push -u origin "$BRANCH"' 0
+run 'git log foo#bar && echo $((1 + 2))' 0
 run 'git commit -m "Explain why git reset --hard is blocked"' 0
 run 'git commit -m "Document --no-verify"' 0
 run 'git commit -mnew' 0

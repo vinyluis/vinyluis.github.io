@@ -19,7 +19,6 @@ from __future__ import annotations
 import json
 import os
 import re
-import shlex
 import sys
 
 BLOCK_EXIT_CODE = 2
@@ -37,7 +36,9 @@ CATASTROPHIC_RM_TARGETS = frozenset({"", "~", "$HOME", "${HOME}", os.path.expand
 WHOLE_TREE_PATHS = frozenset({".", "./", "*", ":/"})
 
 SHELLS = frozenset({"bash", "sh", "zsh", "dash"})
-PUNCTUATION = "();<>|&\n"
+
+# Longest operators first, so that "<<<" is not read as "<<" and "<".
+REDIRECTION = re.compile(r"&>>?|<<<|<<-?|<>|>>|>\||[<>]&?")
 
 # Options whose value is the next token, so it is not mistaken for a subcommand or a ref.
 GIT_VALUE_OPTIONS = frozenset(
@@ -51,42 +52,142 @@ PUSH_VALUE_FLAGS = "o"
 CLEAN_VALUE_FLAGS = "e"
 
 
-def _simple_commands(command: str) -> list[list[str]]:
-  """Split a shell command string into the token lists of its simple commands.
+class _ShellReader:
+  """Collect the simple commands in a shell string, including those in substitutions.
 
-  Quoted text stays one token, so a commit message that mentions a blocked command is not
-  mistaken for one. Unbalanced quotes (common in heredocs) fall back to a plain split.
+  ``shlex`` is not enough here: it knows nothing about comments, heredocs or redirections,
+  so an apostrophe in a comment can hide the commands after it and ``2>&1`` looks like an
+  argument. This reader covers what the guard needs and is not a full shell parser.
 
-  :param command [str]: the full shell command string
+  Quoted text stays part of its word, so a commit message that mentions a blocked command
+  is not mistaken for one. Heredoc bodies are data unless their line runs a shell. A
+  substitution leaves ``$()`` in the word, marking a value the guard cannot know.
   """
-  command = command.replace("\\\n", " ")
-  lexer = shlex.shlex(command, posix=True, punctuation_chars=PUNCTUATION)
-  lexer.whitespace = " \t\r"
-  lexer.whitespace_split = True
-  lexer.commenters = ""
-  try:
-    tokens = list(lexer)
-  except ValueError:
-    spaced = re.sub(f"([{re.escape(PUNCTUATION)}`])", r" \1 ", command)
-    tokens = [token.strip("\"'") for token in re.split(r"[ \t\r]+", spaced)]
 
-  commands: list[list[str]] = [[]]
-  for token in tokens:
-    if token and all(char in PUNCTUATION + "`" for char in token):
-      commands.append([])
-    elif re.search(r"\s", token):
-      commands[-1].append(token)
-    else:
-      commands[-1].append(token.strip("`"))
-  return [tokens for tokens in commands if tokens]
+  def __init__(self, text: str) -> None:
+    self.text = text
+    self.pos = 0
+    self.commands: list[list[str]] = []
+    self.heredocs: list[tuple[str, bool]] = []
+    self.line_start = 0
+    self._read()
+
+  def _read(self, nested: bool = False) -> None:
+    """Read commands up to the end, or up to the closing parenthesis when nested."""
+    text = self.text
+    tokens: list[str] = []
+    self.commands.append(tokens)
+    word: str | None = None
+    target: str | None = None  # the redirection operator whose target comes next
+    depth = 0
+
+    def end_word() -> None:
+      """Store the current word as an argument or as a redirection target."""
+      nonlocal word, target
+      if word is None:
+        return
+      if target is None:
+        tokens.append(word)
+      elif target in ("<<", "<<-"):
+        self.heredocs.append((word, target == "<<-"))
+      elif target == "<<<" and _runs_shell([tokens]):
+        self.commands.extend(_ShellReader(word).commands)
+      word = target = None
+
+    while self.pos < len(text):
+      char = text[self.pos]
+      redirection = REDIRECTION.match(text, self.pos)
+      if text.startswith(("$(", "<(", ">("), self.pos):
+        self.pos += 2
+        self._read(nested=True)
+        word = (word or "") + "$()"
+      elif char in "\"'`\\":
+        ansi = char == "'" and bool(word) and word.endswith("$")
+        word = (word or "") + self._quoted(char, ansi)
+      elif char == "#" and word is None:
+        end = text.find("\n", self.pos)
+        self.pos = len(text) if end < 0 else end
+      elif redirection:
+        if word is not None and word.isdigit():
+          word = None  # a file descriptor, as in 2>&1
+        end_word()
+        target = redirection.group()
+        self.pos = redirection.end()
+      elif char in " \t\r":
+        end_word()
+        self.pos += 1
+      elif char in "\n;&|()":
+        end_word()
+        self.pos += 1
+        if char == ")" and nested and depth == 0:
+          return
+        depth += {"(": 1, ")": -1}.get(char, 0)
+        if char == "\n":
+          self._heredoc_bodies()
+        tokens = []
+        self.commands.append(tokens)
+      else:
+        word = (word or "") + char
+        self.pos += 1
+    end_word()
+
+  def _quoted(self, quote: str, ansi: bool) -> str:
+    """Consume an escape, a quoted string or a backtick substitution; return its text.
+
+    :param quote [str]: the character at the current position
+    :param ansi [bool]: whether this is a ``$'...'`` string, where backslash escapes
+    """
+    text = self.text
+    self.pos += 1
+    if quote == "\\":
+      char = text[self.pos:self.pos + 1]
+      self.pos += 1
+      return "" if char == "\n" else char
+
+    content = ""
+    while self.pos < len(text) and text[self.pos] != quote:
+      char = text[self.pos]
+      if char == "\\" and (quote != "'" or ansi):
+        content += text[self.pos + 1:self.pos + 2]
+        self.pos += 2
+      elif quote == '"' and char == "`":
+        content += self._quoted("`", False)
+      elif quote == '"' and text.startswith("$(", self.pos):
+        self.pos += 2
+        self._read(nested=True)
+        content += "$()"
+      else:
+        content += char
+        self.pos += 1
+    self.pos += 1
+    if quote == "`":
+      self.commands.extend(_ShellReader(content).commands)
+      return "$()"
+    return content
+
+  def _heredoc_bodies(self) -> None:
+    """Skip the heredoc bodies that start here, reading those a shell would run."""
+    runs_shell = _runs_shell(self.commands[self.line_start:])
+    for delimiter, strip_tabs in self.heredocs:
+      body: list[str] = []
+      while self.pos < len(self.text):
+        line, _, _ = self.text[self.pos:].partition("\n")
+        self.pos += len(line) + 1
+        if (line.lstrip("\t") if strip_tabs else line) == delimiter:
+          break
+        body.append(line)
+      if runs_shell:
+        self.commands.extend(_ShellReader("\n".join(body)).commands)
+    self.heredocs = []
+    self.line_start = len(self.commands)
 
 
-def _substitutions(token: str) -> list[str]:
-  """Return the command substitutions embedded in a quoted token.
+def _runs_shell(commands: list[list[str]]) -> bool:
+  """Return True when any of the commands invokes a shell.
 
-  :param token [str]: a single shell token
+  :param commands [list[list[str]]]: token lists of simple commands
   """
-  return token.split("$(")[1:] + token.split("`")[1::2]
+  return any(os.path.basename(token) in SHELLS for tokens in commands for token in tokens)
 
 
 def _short_flags(args: list[str], value_flags: str = "") -> set[str]:
@@ -163,7 +264,7 @@ def _push_violation(args: list[str]) -> str | None:
         f"Force-pushing to {branch} rewrites shared history and discards commits other "
         "clones may already have."
       )
-    if forced and branch in ("", "HEAD", "@"):
+    if forced and (branch in ("", "HEAD", "@") or "$" in branch):
       return "Force push to an unnamed branch. Name the target branch explicitly."
   return None
 
@@ -230,10 +331,10 @@ def evaluate(command: str) -> str | None:
 
   :param command [str]: the full shell command string
   """
-  for tokens in _simple_commands(command):
+  for tokens in _ShellReader(command).commands:
     for index, token in enumerate(tokens):
       name, args = os.path.basename(token), tokens[index + 1:]
-      nested = _substitutions(token)
+      nested: list[str] = []
       reason = None
       if name == "git":
         reason = _git_violation(args)
