@@ -1,0 +1,30 @@
+---
+layout: default
+title: About
+permalink: /about/
+---
+<div class="wrap">
+  <header class="page-head"><h1>About me</h1></header>
+  <div class="detail">
+    <div class="prose">
+      {%- for paragraph in site.data.profile.about %}
+      <p>{{ paragraph }}</p>
+      {%- endfor %}
+      <h2>Education</h2>
+      {%- for item in site.data.profile.education %}
+      <p>{{ item.title }}. <a href="{{ item.url | relative_url }}">{{ item.link }}</a>.</p>
+      {%- endfor %}
+    </div>
+    <aside>
+      <img class="portrait" src="{{ '/assets/img/portrait.webp' | relative_url }}" width="720" height="720" alt="Portrait of Vinícius Trevisan">
+      <div class="facts">
+        <h2>Find me on</h2>
+        <ul>
+          {%- for network in site.social %}
+          <li><a href="{{ network.url }}">{{ network.title }}</a></li>
+          {%- endfor %}
+        </ul>
+      </div>
+    </aside>
+  </div>
+</div>

@@ -2,7 +2,7 @@
 
 This is the repository for the github.io page that stores my portfolio.
 
-The website was built with Jekyll, based on [Agency Theme](https://y7kim.github.io/agency-jekyll-theme).
+The website is built with Jekyll and hosted on GitHub Pages.
 
 ## About me
 

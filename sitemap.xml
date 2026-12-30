@@ -1,36 +1,16 @@
+---
+layout: null
+---
 <?xml version="1.0" encoding="UTF-8"?>
-
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-
-   <url>
-      <loc>https://viniciustrevisan.com/</loc>
-      <lastmod>2023-09-20</lastmod>
-      <changefreq>monthly</changefreq>
-      <priority>1.0</priority>
-   </url>
-
-   <url>
-      <loc>https://viniciustrevisan.com/content/portfolio/assets/masters-dissertation-web.pdf</loc>
-      <lastmod>2026-12-30</lastmod>
-      <priority>1.00</priority>
-   </url>
-
-   <url>
-      <loc>https://viniciustrevisan.com/content/portfolio/assets/3d60.pdf</loc>
-      <lastmod>2026-12-30</lastmod>
-      <priority>0.70</priority>
-   </url>
-
-   <url>
-      <loc>https://viniciustrevisan.com/content/portfolio/assets/masters-dissertation.html</loc>
-      <lastmod>2026-12-30</lastmod>
-      <priority>1.00</priority>
-   </url>
-
-   <url>
-      <loc>https://viniciustrevisan.com/content/portfolio/assets/3d60.html</loc>
-      <lastmod>2026-12-30</lastmod>
-      <priority>0.70</priority>
-   </url>
-
-</urlset> 
+  <url><loc>{{ '/' | absolute_url }}</loc></url>
+  {%- for item in site.data.nav %}
+  <url><loc>{{ item.url | absolute_url }}</loc></url>
+  {%- endfor %}
+  {%- for post in site.posts %}
+  <url><loc>{{ post.url | absolute_url }}</loc></url>
+  {%- if post.institution %}
+  <url><loc>{{ post.paper_url }}</loc></url>
+  {%- endif %}
+  {%- endfor %}
+</urlset>

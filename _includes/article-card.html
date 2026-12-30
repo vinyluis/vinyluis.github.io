@@ -1,0 +1,5 @@
+{%- comment -%} Parameters: article, class (optional). The cover is decorative: the title says it all. {%- endcomment -%}
+<li class="cover article{% if include.class %} {{ include.class }}{% endif %}">
+  <div class="art"><img src="{{ include.article.image | prepend: '/assets/img/' | relative_url }}" alt="" loading="lazy"></div>
+  <h3><a href="{{ include.article.url }}">{{ include.article.title | escape }}</a></h3>
+</li>
