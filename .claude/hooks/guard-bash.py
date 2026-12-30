@@ -97,7 +97,9 @@ class _ShellReader:
     while self.pos < len(text):
       char = text[self.pos]
       redirection = REDIRECTION.match(text, self.pos)
-      if text.startswith(("$(", "<(", ">("), self.pos):
+      if text.startswith("\\\n", self.pos):
+        self.pos += 2  # a line continuation separates nothing and adds nothing
+      elif text.startswith(("$(", "<(", ">("), self.pos):
         self.pos += 2
         self._read(nested=True)
         word = (word or "") + "$()"
@@ -142,13 +144,14 @@ class _ShellReader:
     if quote == "\\":
       char = text[self.pos:self.pos + 1]
       self.pos += 1
-      return "" if char == "\n" else char
+      return char
 
     content = ""
     while self.pos < len(text) and text[self.pos] != quote:
       char = text[self.pos]
       if char == "\\" and (quote != "'" or ansi):
-        content += text[self.pos + 1:self.pos + 2]
+        escaped = text[self.pos + 1:self.pos + 2]
+        content += "" if escaped == "\n" else escaped
         self.pos += 2
       elif quote == '"' and char == "`":
         content += self._quoted("`", False)
@@ -170,12 +173,17 @@ class _ShellReader:
     runs_shell = _runs_shell(self.commands[self.line_start:])
     for delimiter, strip_tabs in self.heredocs:
       body: list[str] = []
+      start = self.pos
       while self.pos < len(self.text):
         line, _, _ = self.text[self.pos:].partition("\n")
         self.pos += len(line) + 1
         if (line.lstrip("\t") if strip_tabs else line) == delimiter:
           break
         body.append(line)
+      else:
+        # No delimiter, so this was probably not a heredoc (1 << 3): read it as commands.
+        self.pos = start
+        continue
       if runs_shell:
         self.commands.extend(_ShellReader("\n".join(body)).commands)
     self.heredocs = []
@@ -321,7 +329,7 @@ def _rm_violation(args: list[str]) -> str | None:
   if not (recursive and force):
     return None
   for target in _positionals(args):
-    if target and re.sub(r"(?:/+\*?)+$", "", target) in CATASTROPHIC_RM_TARGETS:
+    if target and re.sub(r"/[/*]*$", "", target) in CATASTROPHIC_RM_TARGETS:
       return "Recursive force-delete targeting root or the home directory."
   return None
 
@@ -368,7 +376,11 @@ def main() -> int:
   if not command:
     return ALLOW_EXIT_CODE
 
-  reason = evaluate(command)
+  try:
+    reason = evaluate(command)
+  except Exception as error:  # noqa: BLE001 - any failure here means "not checked"
+    # Unlike a malformed payload, this concerns a single command, so fail closed.
+    reason = f"the command could not be checked ({type(error).__name__}). Simplify it."
   if reason is None:
     return ALLOW_EXIT_CODE
 

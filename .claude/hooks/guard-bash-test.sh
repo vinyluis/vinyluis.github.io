@@ -89,6 +89,11 @@ run 'bash <<< "git reset --hard"' 2
 run $'git reset \\\n  --hard' 2
 run '(cd x && git reset --hard)' 2
 run 'if true; then git reset --hard; fi' 2
+run $'git -C /repo \\\n  reset --hard' 2     # line continuation before the subcommand
+run $'git push --force \\\n  origin' 2
+run $'bash -c "git reset \\\n  --hard"' 2
+run $'x=$((1 << 3))\ngit reset --hard' 2       # a shift is not a heredoc
+run "$(printf 'echo %s' "$(printf '$(%.0s' {1..1500})")" 2  # a failed check blocks
 
 # --- must allow ---
 run 'git push --force origin feature/my-thing' 0
@@ -101,6 +106,7 @@ run 'rm -rf node_modules' 0
 run 'echo main && git status' 0
 run 'git log --oneline develop..HEAD' 0
 run 'npm test' 0
+run $'npm test \\\n  -- --watch' 0
 run $'git commit -m "$(cat <<\'E\'\nDon\'t run git reset --hard (ever)\nE\n)"' 0
 run $'cat > notes.md <<\'E\'\ngit reset --hard\nE\necho ok' 0
 run "git commit -m 'Explain \`git reset --hard\`'" 0
