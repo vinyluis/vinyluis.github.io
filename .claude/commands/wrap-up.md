@@ -1,6 +1,6 @@
 ---
 name: wrap-up
-description: Finalize work — validate, self-review, introspect, then commit and push behind an explicit gate.
+description: Finalize work — validate, self-review, introspect, commit, open a PR, then merge into develop once a subagent review passes.
 ---
 
 Finalize the current work. This is the gate that decides whether the change is fit to
@@ -51,21 +51,18 @@ and move on — a clean review is not a failure of this step.
 
 Report its output before proposing any harness edit.
 
-## 5. Commit — gate
+## 5. Commit
 
-Propose the commit message in the format from `CLAUDE.md` § Project Facts and **wait for
-explicit approval**. Do not commit before it.
+Commit on the task's own branch. No approval is needed.
 
 Stage files by name. Never `git add -A` or `git add .` — the hook blocks them, and the
 reason is that bulk staging is how unrelated files get committed.
 
-That approval covers pushing this commit to its own feature branch and opening the PR.
-It does not cover: pushing to a protected branch, force-pushing, or pushing commits the
-user hasn't seen (anything amended or added after approval). Those need fresh approval.
+Pushing directly to `develop` or `main`, and force-pushing, still need explicit approval.
 
 ## 6. Push and open the PR
 
-Push the branch. In the PR description include:
+Push the branch and open the PR into `develop`. In the PR description include:
 
 - **Summary** — what changed, in one paragraph
 - **Testing** — what you actually ran, and what remains unvalidated
@@ -73,3 +70,18 @@ Push the branch. In the PR description include:
 
 If the target branch has moved substantially since you branched, merge it in first — CI
 runs against your branch tip, not against the diff.
+
+## 7. Subagent review, then merge
+
+Start a fresh subagent (not a fork, which would inherit your reasoning) and have it follow
+`.claude/commands/review-pr.md` on the PR. Give it the PR number and the repo path, not
+your view of the change. It reports; it does not edit or merge.
+
+- **P0 or P1 found**: verify it, fix it or reject it with reasoning on the PR, re-run step
+  2, push, and have the new commits reviewed too.
+- **No blocking findings, and the PR's checks (if any) pass**: merge into `develop`, using
+  `--match-head-commit` with the reviewed commit so nothing unreviewed gets in.
+- **You and the reviewer still disagree on a blocking finding**: ask the user.
+
+A PR into `main` publishes the live site. Review it the same way, then ask the user before
+merging. Afterwards, tell the user what changed on the site, since that is what they review.

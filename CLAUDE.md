@@ -10,6 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Lint / format**: none configured.
 - **Run locally**: `bundle exec jekyll serve --livereload`
 - **Branching**: always branch off `develop` and merge back into it. `main` changes only through a PR from `develop`.
+  Every card or task gets its own branch.
 
 ## Development Commands
 
@@ -177,8 +178,16 @@ Make routine judgment calls yourself. Ask when two readings of the request lead 
 materially different work, or when proceeding under either assumption would be unsafe.
 When you do ask, do everything that doesn't depend on the answer first.
 
-You have autonomy on local, reversible edits. Shared state — pushes, deploys, deletions,
-anything outward-facing — needs approval every time.
+You have autonomy on local, reversible edits, and on taking a task branch all the way into
+`develop`: commit, push, open the PR, and merge it once the review below passes. Other
+shared state needs approval every time: merging into `main` (it publishes the live site),
+deletions, and anything else outward-facing.
+
+## Subagent Review Replaces Human Code Review
+
+Nobody reads the code in PRs; the user reviews only the resulting site. The subagent
+review is therefore the only check on a change, so it is never skipped, however small the
+diff. `/wrap-up` step 7 holds the procedure.
 
 ## Safety
 
